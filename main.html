@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Υπολογιστής Προσωπικού Καταστήματος</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .section {
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+        
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 1.5em;
+        }
+        
+        .store-select {
+            margin-bottom: 20px;
+        }
+        
+        .store-select label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .store-select select {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+        }
+        
+        .store-checkboxes {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            padding: 15px;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .checkbox-item:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .checkbox-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 12px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+        
+        .checkbox-item input[type="checkbox"]:checked + span {
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .checkbox-item span {
+            flex: 1;
+        }
+        
+        .secondary-btn {
+            background: white;
+            color: #667eea;
+            border: 2px solid #667eea;
+            padding: 10px 20px;
+            font-size: 14px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.2s;
+        }
+        
+        .secondary-btn:hover {
+            background: #667eea;
+            color: white;
+        }
+        
+        .calculate-btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            border-radius: 8px;
+            cursor: pointer;
+            width: 100%;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .results {
+            display: none;
+            margin-top: 30px;
+        }
+        
+        .result-box {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            border-left: 5px solid #667eea;
+        }
+        
+        .result-box h3 {
+            color: #667eea;
+            margin-bottom: 10px;
+        }
+        
+        .big-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #764ba2;
+            margin: 20px 0;
+        }
+        
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .info-item {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+        }
+        
+        .info-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .schedule-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        
+        .schedule-table th,
+        .schedule-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .schedule-table th {
+            background: #667eea;
+            color: white;
+        }
+        
+        .schedule-table tr:hover {
+            background: #f8f9fa;
+        }
+        
+        .rules-section {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+        }
+        
+        .rules-section ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+        
+        .rules-section li {
+            margin-bottom: 8px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Υπολογιστής Προσωπικού Καταστήματος</h1>
+            <p>Βρείτε το ελάχιστο απαιτούμενο προσωπικό για το κατάστημά σας</p>
+        </div>
+        
+        <div class="content">
+            <div class="section rules-section">
+                <h2>📋 Κανόνες Εργασίας</h2>
+                <ul>
+                    <li><strong>Ωράρια:</strong> 8ω×5η, 6.66ω×6η, 6ω×5η, 4ω×5η την εβδομάδα</li>
+                    <li><strong>Άδεια:</strong> 22 εργάσιμες/έτος (7 συνεχόμενες + υπόλοιπες σε 5ήμερα)</li>
+                    <li><strong>Υπερεργασία:</strong> +1 ώρα/ημέρα (+20% κόστος)</li>
+                    <li><strong>Υπερωρίες:</strong> Μέχρι 150ω/έτος, +2 ώρες (+40% κόστος)</li>
+                </ul>
+            </div>
+            
+            <div class="section">
+                <h2>🏪 Επιλογή Καταστημάτων</h2>
+                <p style="margin-bottom: 15px; color: #666;">Επιλέξτε ένα ή περισσότερα καταστήματα για υπολογισμό:</p>
+                <div class="store-checkboxes" id="storeCheckboxes">
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="1">
+                        <span>Κατάστημα 1: Ορόφων, 3 ημ. 10-18 + 3 ημ. 10-21 (3-3 άτομα)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="2">
+                        <span>Κατάστημα 2: Ορόφων, 10-21 6 ημ./εβδ. (3-3 άτομα)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="3">
+                        <span>Κατάστημα 3: 10-21 6 ημ./εβδ. (1-1 άτομο)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="4">
+                        <span>Κατάστημα 4: 10-21 6 ημ./εβδ. (2-2 άτομα)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="5">
+                        <span>Κατάστημα 5: 10-21 6 ημ./εβδ. (3-3 άτομα)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="6">
+                        <span>Κατάστημα 6: 10-21 6 ημ./εβδ. (2-2 άτομα)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="7">
+                        <span>Κατάστημα 7: 10-21 6 ημ./εβδ. (2-2 άτομα)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="8">
+                        <span>Κατάστημα 8: 3 ημ. 10-16 + 3 ημ. 10-21 (2-2 άτομα)</span>
+                    </label>
+                    <label class="checkbox-item">
+                        <input type="checkbox" value="9">
+                        <span>Κατάστημα 9: 10-21 6 ημ./εβδ. (4-4 άτομα)</span>
+                    </label>
+                </div>
+                <div style="margin: 15px 0; display: flex; gap: 10px;">
+                    <button class="secondary-btn" onclick="selectAll()">Επιλογή Όλων</button>
+                    <button class="secondary-btn" onclick="deselectAll()">Αποεπιλογή Όλων</button>
+                </div>
+                <button class="calculate-btn" onclick="calculatePersonnel()">Υπολογισμός Προσωπικού</button>
+            </div>
+            
+            <div class="results" id="results">
+                <div class="section">
+                    <h2>✅ Αποτελέσματα</h2>
+                    
+                    <div class="result-box" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white;">
+                        <h3 style="color: white;">📊 Συνολικός Αριθμός Υπαλλήλων</h3>
+                        <div class="big-number" style="color: white;" id="totalStaff">0</div>
+                        <p style="color: white; opacity: 0.9;" id="totalStoresSelected"></p>
+                    </div>
+                    
+                    <div id="individualStores"></div>
+                    
+                    <div class="result-box">
+                        <h3>📈 Συγκεντρωτική Ανάλυση</h3>
+                        <div class="info-grid" id="totalAnalysisGrid"></div>
+                    </div>
+                    
+                    <div class="result-box">
+                        <h3>💡 Συνολική Σύνθεση Προσωπικού</h3>
+                        <table class="schedule-table" id="staffTable">
+                            <thead>
+                                <tr>
+                                    <th>Τύπος Υπαλλήλου</th>
+                                    <th>Συνολικός Αριθμός</th>
+                                    <th>Ώρες/Εβδ.</th>
+                                    <th>Ημέρες/Εβδ.</th>
+                                </tr>
+                            </thead>
+                            <tbody id="staffTableBody"></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const stores = {
+            1: {
+                name: "Κατάστημα 1: Ορόφων, μεικτό ωράριο",
+                hoursPerWeek: (8 * 3) + (11 * 3), // 3 days 8h + 3 days 11h = 57h
+                daysPerWeek: 6,
+                staffRequired: 3,
+                description: "3 ημέρες 10-18 (8ω) + 3 ημέρες 10-21 (11ω)"
+            },
+            2: {
+                name: "Κατάστημα 2: Ορόφων, πλήρες ωράριο",
+                hoursPerWeek: 11 * 6, // 66h
+                daysPerWeek: 6,
+                staffRequired: 3,
+                description: "6 ημέρες 10-21 (11ω/ημέρα)"
+            },
+            3: {
+                name: "Κατάστημα 3",
+                hoursPerWeek: 11 * 6, // 66h
+                daysPerWeek: 6,
+                staffRequired: 1,
+                description: "6 ημέρες 10-21 (11ω/ημέρα)"
+            },
+            4: {
+                name: "Κατάστημα 4",
+                hoursPerWeek: 11 * 6, // 66h
+                daysPerWeek: 6,
+                staffRequired: 2,
+                description: "6 ημέρες 10-21 (11ω/ημέρα)"
+            },
+            5: {
+                name: "Κατάστημα 5",
+                hoursPerWeek: 11 * 6, // 66h
+                daysPerWeek: 6,
+                staffRequired: 3,
+                description: "6 ημέρες 10-21 (11ω/ημέρα)"
+            },
+            6: {
+                name: "Κατάστημα 6",
+                hoursPerWeek: 11 * 6, // 66h
+                daysPerWeek: 6,
+                staffRequired: 2,
+                description: "6 ημέρες 10-21 (11ω/ημέρα)"
+            },
+            7: {
+                name: "Κατάστημα 7",
+                hoursPerWeek: 11 * 6, // 66h
+                daysPerWeek: 6,
+                staffRequired: 2,
+                description: "6 ημέρες 10-21 (11ω/ημέρα)"
+            },
+            8: {
+                name: "Κατάστημα 8: Μεικτό ωράριο",
+                hoursPerWeek: (6 * 3) + (11 * 3), // 3 days 6h + 3 days 11h = 51h
+                daysPerWeek: 6,
+                staffRequired: 2,
+                description: "3 ημέρες 10-16 (6ω) + 3 ημέρες 10-21 (11ω)"
+            },
+            9: {
+                name: "Κατάστημα 9",
+                hoursPerWeek: 11 * 6, // 66h
+                daysPerWeek: 6,
+                staffRequired: 4,
+                description: "6 ημέρες 10-21 (11ω/ημέρα)"
+            }
+        };
+        
+        function selectAll() {
+            const checkboxes = document.querySelectorAll('.checkbox-item input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = true);
+        }
+        
+        function deselectAll() {
+            const checkboxes = document.querySelectorAll('.checkbox-item input[type="checkbox"]');
+            checkboxes.forEach(cb => cb.checked = false);
+        }
+        
+        function calculateStorePersonnel(store) {
+            // Calculate total weekly hours needed
+            const totalWeeklyHours = store.hoursPerWeek * store.staffRequired;
+            
+            // Calculate with vacation coverage (22 working days / 260 working days per year = ~8.5% buffer)
+            const vacationFactor = 1.085;
+            
+            // Different employee type options
+            const employeeTypes = [
+                { name: "8ω × 5η", hoursPerWeek: 40, daysPerWeek: 5 },
+                { name: "6.66ω × 6η", hoursPerWeek: 40, daysPerWeek: 6 },
+                { name: "6ω × 5η", hoursPerWeek: 30, daysPerWeek: 5 },
+                { name: "4ω × 5η", hoursPerWeek: 20, daysPerWeek: 5 }
+            ];
+            
+            // Calculate minimum staff needed
+            let minStaff, staffComposition;
+            
+            if (store.daysPerWeek === 6) {
+                // For 6-day stores, use 6.66h × 6d workers (40h/week)
+                const fullTimeStaff = Math.ceil((totalWeeklyHours * vacationFactor) / 40);
+                minStaff = fullTimeStaff;
+                staffComposition = [
+                    { type: employeeTypes[1], count: fullTimeStaff }
+                ];
+            } else {
+                // For mixed schedules, optimize combination
+                const fullTimeStaff = Math.floor((totalWeeklyHours * vacationFactor) / 40);
+                const remainingHours = (totalWeeklyHours * vacationFactor) - (fullTimeStaff * 40);
+                const partTimeStaff = Math.ceil(remainingHours / 30);
+                
+                minStaff = fullTimeStaff + partTimeStaff;
+                staffComposition = [
+                    { type: employeeTypes[1], count: fullTimeStaff },
+                    { type: employeeTypes[2], count: partTimeStaff }
+                ];
+            }
+            
+            return {
+                minStaff,
+                totalWeeklyHours,
+                staffComposition
+            };
+        }
+        
+        function calculatePersonnel() {
+            const checkboxes = document.querySelectorAll('.checkbox-item input[type="checkbox"]:checked');
+            const selectedStoreIds = Array.from(checkboxes).map(cb => parseInt(cb.value));
+            
+            if (selectedStoreIds.length === 0) {
+                alert('Παρακαλώ επιλέξτε τουλάχιστον ένα κατάστημα!');
+                return;
+            }
+            
+            let totalStaffNeeded = 0;
+            let totalWeeklyHours = 0;
+            const storeResults = [];
+            const staffTypeTotals = {};
+            
+            // Calculate for each selected store
+            selectedStoreIds.forEach(storeId => {
+                const store = stores[storeId];
+                const result = calculateStorePersonnel(store);
+                
+                totalStaffNeeded += result.minStaff;
+                totalWeeklyHours += result.totalWeeklyHours;
+                
+                storeResults.push({
+                    storeId,
+                    store,
+                    result
+                });
+                
+                // Aggregate staff types
+                result.staffComposition.forEach(comp => {
+                    const typeName = comp.type.name;
+                    if (!staffTypeTotals[typeName]) {
+                        staffTypeTotals[typeName] = {
+                            type: comp.type,
+                            count: 0
+                        };
+                    }
+                    staffTypeTotals[typeName].count += comp.count;
+                });
+            });
+            
+            // Display total
+            document.getElementById('totalStaff').textContent = totalStaffNeeded;
+            document.getElementById('totalStoresSelected').textContent = 
+                `Για ${selectedStoreIds.length} επιλεγμένο${selectedStoreIds.length > 1 ? 'ά' : ''} κατάστημα${selectedStoreIds.length > 1 ? 'τα' : ''}`;
+            
+            // Display individual stores
+            const individualStoresDiv = document.getElementById('individualStores');
+            individualStoresDiv.innerHTML = '';
+            
+            storeResults.forEach(({storeId, store, result}) => {
+                const storeDiv = document.createElement('div');
+                storeDiv.className = 'result-box';
+                storeDiv.style.borderLeft = '5px solid #764ba2';
+                
+                let compositionHTML = '<div style="margin-top: 10px;">';
+                result.staffComposition.forEach(comp => {
+                    if (comp.count > 0) {
+                        compositionHTML += `<div style="padding: 8px; background: #f8f9fa; margin: 5px 0; border-radius: 5px;">
+                            <strong>${comp.count}</strong> × ${comp.type.name} (${comp.type.hoursPerWeek}ω/εβδ.)
+                        </div>`;
+                    }
+                });
+                compositionHTML += '</div>';
+                
+                storeDiv.innerHTML = `
+                    <h3>🏪 ${store.name}</h3>
+                    <p style="color: #666; margin: 10px 0;">${store.description}</p>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-top: 15px;">
+                        <div style="background: #e3f2fd; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #1976d2;">Ελάχιστοι Υπάλληλοι</strong>
+                            <div style="font-size: 2em; font-weight: bold; color: #1976d2;">${result.minStaff}</div>
+                        </div>
+                        <div style="background: #f3e5f5; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #7b1fa2;">Απαιτούμενο Προσωπικό</strong>
+                            <div style="font-size: 2em; font-weight: bold; color: #7b1fa2;">${store.staffRequired}</div>
+                        </div>
+                        <div style="background: #fff3e0; padding: 15px; border-radius: 8px;">
+                            <strong style="color: #e65100;">Ώρες/Εβδομάδα</strong>
+                            <div style="font-size: 2em; font-weight: bold; color: #e65100;">${result.totalWeeklyHours}</div>
+                        </div>
+                    </div>
+                    ${compositionHTML}
+                `;
+                
+                individualStoresDiv.appendChild(storeDiv);
+            });
+            
+            // Total analysis
+            const analysisGrid = document.getElementById('totalAnalysisGrid');
+            analysisGrid.innerHTML = `
+                <div class="info-item">
+                    <strong>Συνολικές Ώρες/Εβδ.</strong>
+                    ${totalWeeklyHours.toFixed(1)} ώρες
+                </div>
+                <div class="info-item">
+                    <strong>Καταστήματα</strong>
+                    ${selectedStoreIds.length} καταστήματα
+                </div>
+                <div class="info-item">
+                    <strong>Μέσος Όρος Υπαλλήλων/Κατάστημα</strong>
+                    ${(totalStaffNeeded / selectedStoreIds.length).toFixed(1)} άτομα
+                </div>
+                <div class="info-item">
+                    <strong>Συντελεστής Αδείας</strong>
+                    +8.5% για κάλυψη αδειών
+                </div>
+            `;
+            
+            // Total staff table
+            const tableBody = document.getElementById('staffTableBody');
+            tableBody.innerHTML = '';
+            
+            Object.values(staffTypeTotals).forEach(staffType => {
+                if (staffType.count > 0) {
+                    const row = tableBody.insertRow();
+                    row.innerHTML = `
+                        <td>${staffType.type.name}</td>
+                        <td><strong style="color: #667eea; font-size: 1.2em;">${staffType.count}</strong></td>
+                        <td>${staffType.type.hoursPerWeek}ω</td>
+                        <td>${staffType.type.daysPerWeek}η</td>
+                    `;
+                }
+            });
+            
+            // Show results
+            document.getElementById('results').style.display = 'block';
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth' });
+        }
+    </script>
+</body>
+</html>
